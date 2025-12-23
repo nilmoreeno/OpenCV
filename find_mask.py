@@ -4,7 +4,7 @@ import numpy as np
 def nothing(x):
     pass # Funció buida necessaria per als trackbars
 
-cap = cv2.VideoCapture(0)
+cap = cv2.VideoCapture(1)
 
 # Creem una finestra per als controls
 cv2.namedWindow("Controls")

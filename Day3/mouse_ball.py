@@ -1,0 +1,45 @@
+import cv2
+import numpy as np
+import pyautogui as py
+py.PAUSE = 0
+
+cap = cv2.VideoCapture(1)
+
+while True:
+    ret, frame = cap.read()
+    frame = cv2.flip(frame, 1) #flip camera horizonaly
+    #converst from bgr to HSV
+    hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
+    #create lower value of yellow
+    lower_yellow = np.array([19, 146, 130])
+    #create upper value of yellow
+    upper_yellow = np.array([44, 255, 255])
+    #create mask, is pixel is in the range, put it white (255), if not, in black (0)
+    mask = cv2.inRange(hsv, lower_yellow, upper_yellow)
+    kernel = np.ones((5, 5), np.uint8)
+    mask = cv2.erode(mask, kernel, iterations = 3)
+    mask = cv2.dilate(mask, kernel, iterations = 3)
+    
+    contour, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+
+    if (len(contour) != 0):
+        c = max(contour, key=cv2.contourArea)
+        (x, y), radi = cv2.minEnclosingCircle(c)
+        if (radi > 15):
+            y_new = (1080*y)/720
+            x_new = (1920*x)/1280
+            py.moveTo(x_new, y_new) #move the mouse to that point 
+            
+            if (radi > 100):
+                py.click()
+                print('click')
+    
+    cv2.imshow("Original", frame)
+    #cv2.imshow("Mask", mask)
+    
+    key = cv2.waitKey(1)
+    if (key == ord('q')):
+        break
+    
+cap.release()
+cv2.destroyAllWindows()
