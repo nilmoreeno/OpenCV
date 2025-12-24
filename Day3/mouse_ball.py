@@ -3,6 +3,9 @@ import numpy as np
 import pyautogui as py
 py.PAUSE = 0
 
+
+click_done = False
+
 cap = cv2.VideoCapture(1)
 
 while True:
@@ -30,9 +33,13 @@ while True:
             x_new = (1920*x)/1280
             py.moveTo(x_new, y_new) #move the mouse to that point 
             
-            if (radi > 100):
-                py.click()
-                print('click')
+            if (radi > 80):
+                if (click_done == False):
+                    py.click()
+                    click_done = True
+            else:
+                click_done = False
+                
     
     cv2.imshow("Original", frame)
     #cv2.imshow("Mask", mask)
